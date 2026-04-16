@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processus de demande d'évolution informatique - Groupe SNEF</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            color: #2d3436;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0984e3, #6c5ce7);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .diagram-container {
+            position: relative;
+            padding: 30px;
+            background: white;
+        }
+        
+        .process-flow {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(4, auto);
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .step {
+            background: white;
+            border: 2px solid;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .step h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .step p {
+            margin: 0;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+        
+        /* Couleurs des étapes */
+        .step-1 { border-color: #0984e3; background: #e3f2fd; }
+        .step-2 { border-color: #6c5ce7; background: #f3e5f5; }
+        .step-3 { border-color: #fdcb6e; background: #fff8e1; }
+        .step-4 { border-color: #00b894; background: #e8f5e8; }
+        .step-5 { border-color: #00cec9; background: #e0f2f1; }
+        .step-6 { border-color: #e17055; background: #fbe9e7; }
+        .step-reject { border-color: #d63031; background: #ffebee; }
+        
+        /* Positionnement sur la grille */
+        .step-1 { grid-column: 1; grid-row: 1; }
+        .step-2 { grid-column: 2; grid-row: 1; }
+        .step-3 { grid-column: 3; grid-row: 1; }
+        .step-decision { grid-column: 2; grid-row: 2; }
+        .step-reject { grid-column: 1; grid-row: 2; }
+        .step-4 { grid-column: 2; grid-row: 3; }
+        .step-5 { grid-column: 1; grid-row: 4; }
+        .step-6 { grid-column: 3; grid-row: 4; }
+        
+        .decision {
+            background: #f1f2f6;
+            border: 2px solid #636e72;
+            transform: rotate(45deg);
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .decision:hover {
+            transform: rotate(45deg) scale(1.05);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .decision-content {
+            transform: rotate(-45deg);
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: #2d3436;
+        }
+        
+        /* Flèches CSS */
+        .arrow {
+            position: absolute;
+            width: 2px;
+            background: #636e72;
+            z-index: 1;
+        }
+        
+        .arrow::after {
+            content: '';
+            position: absolute;
+            right: -4px;
+            top: -4px;
+            width: 0;
+            height: 0;
+            border-left: 6px solid #636e72;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+        }
+        
+        /* Légende */
+        .legend {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 8px;
+        }
+        
+        .legend h4 {
+            margin: 0 0 15px 0;
+            color: #2d3436;
+            font-size: 16px;
+        }
+        
+        .roles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+        
+        .role {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        
+        .role-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .color-metier { background: #0984e3; }
+        .color-dsi { background: #6c5ce7; }
+        .color-direction { background: #fdcb6e; }
+        .color-projet { background: #00b894; }
+        .color-dev { background: #00cec9; }
+        .color-support { background: #e17055; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .process-flow {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .step-1, .step-2, .step-3, .step-4, .step-5, .step-6, .step-reject, .step-decision {
+                grid-column: 1;
+            }
+            
+            .roles {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Processus de demande d'évolution informatique</h1>
+            <p>Groupe SNEF - Direction des Études Informatiques</p>
+        </div>
+        
+        <div class="diagram-container">
+            <div class="process-flow">
+                <!-- Étape 1 -->
+                <a href="https://sharepoint.snef.com/docs/processus/demande-initiale" 
+                   class="step step-1" 
+                   target="_blank"
+                   title="Cliquez pour accéder à la documentation complète">
+                    <h3>Demande initiale</h3>
+                    <p>Expression du besoin métier</p>
+                </a>
+                
+                <!-- Étape 2 -->
+                <a href="https://sharepoint.snef.com/docs/processus/analyse-technique" 
+                   class="step step-2" 
+                   target="_blank"
+                   title="Cliquez pour accéder à la documentation complète">
+                    <h3>Analyse technique</h3>
+                    <p>Étude de faisabilité DSI</p>
+                </a>
+                
+                <!-- Étape 3 -->
+                <a href="https://sharepoint.snef.com/docs/processus/validation-budgetaire" 
+                   class="step step-3" 
+                   target="_blank"
+                   title="Cliquez pour accéder à la documentation complète">
+                    <h3>Validation budgétaire</h3>
+                    <p>Arbitrage direction</p>
+                </a>
+                
+                <!-- Point de décision -->
+                <a href="https://sharepoint.snef.com/docs/processus/decision-go-nogo" 
+                   class="decision step-decision" 
+                   target="_blank"
+                   title="Critères de décision Go/No Go">
+                    <div class="decision-content">
+                        Go/No Go ?
+                    </div>
+                </a>
+                
+                <!-- Projet refusé -->
+                <a href="https://sharepoint.snef.com/docs/processus/projet-refuse" 
+                   class="step step-reject" 
+                   target="_blank"
+                   title="Procédure en cas de refus">
+                    <h3>Projet refusé</h3>
+                    <p>Archivage et communication</p>
+                </a>
+                
+                <!-- Étape 4 -->
+                <a href="https://sharepoint.snef.com/docs/processus/planification-projet" 
+                   class="step step-4" 
+                   target="_blank"
+                   title="Cliquez pour accéder à la documentation complète">
+                    <h3>Planification projet</h3>
+                    <p>Roadmap et ressources</p>
+                </a>
+                
+                <!-- Étape 5 -->
+                <a href="https://sharepoint.snef.com/docs/processus/developpement" 
+                   class="step step-5" 
+                   target="_blank"
+                   title="Cliquez pour accéder à la documentation complète">
+                    <h3>Développement</h3>
+                    <p>Réalisation technique</p>
+                </a>
+                
+                <!-- Étape 6 -->
+                <a href="https://sharepoint.snef.com/docs/processus/mise-en-production" 
+                   class="step step-6" 
+                   target="_blank"
+                   title="Cliquez pour accéder à la documentation complète">
+                    <h3>Mise en production</h3>
+                    <p>Déploiement et suivi</p>
+                </a>
+            </div>
+            
+            <!-- Légende des rôles -->
+            <div class="legend">
+                <h4>Rôles impliqués dans le processus</h4>
+                <div class="roles">
+                    <div class="role">
+                        <div class="role-color color-metier"></div>
+                        <span>Métier</span>
+                    </div>
+                    <div class="role">
+                        <div class="role-color color-dsi"></div>
+                        <span>DSI</span>
+                    </div>
+                    <div class="role">
+                        <div class="role-color color-direction"></div>
+                        <span>Direction</span>
+                    </div>
+                    <div class="role">
+                        <div class="role-color color-projet"></div>
+                        <span>Chef de projet</span>
+                    </div>
+                    <div class="role">
+                        <div class="role-color color-dev"></div>
+                        <span>Équipe dev</span>
+                    </div>
+                    <div class="role">
+                        <div class="role-color color-support"></div>
+                        <span>Support</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Optionnel : Analytics ou interactions supplémentaires
+        document.querySelectorAll('.step, .decision').forEach(element => {
+            element.addEventListener('click', function(e) {
+                // Vous pouvez ajouter ici du tracking ou des interactions
+                console.log('Clic sur:', this.querySelector('h3')?.textContent || 'Decision');
+            });
+        });
+    </script>
+</body>
+</html>
